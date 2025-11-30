@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Histologi Epitel & Kelenjar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0fdf4; /* Light Green Tint */
+            background-image: radial-gradient(#dcfce7 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #86efac; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4ade80; 
+        }
+
+        /* Animations */
+        .fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+        
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 20px, 0);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .correct-answer {
+            background-color: #dcfce7 !important; /* Green 100 */
+            border-color: #22c55e !important; /* Green 500 */
+            color: #15803d !important; /* Green 700 */
+        }
+
+        .wrong-answer {
+            background-color: #fee2e2 !important; /* Red 100 */
+            border-color: #ef4444 !important; /* Red 500 */
+            color: #b91c1c !important; /* Red 700 */
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-slate-800">
+
+    <div class="w-full max-w-4xl">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="glass-card rounded-2xl shadow-xl p-8 text-center fade-in-up">
+            <div class="mb-6 inline-block p-4 rounded-full bg-green-100 text-green-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">Kuis Histologi</h1>
+            <h2 class="text-xl text-green-600 font-medium mb-6">Epitel & Kelenjar</h2>
+            <p class="text-slate-500 mb-8 max-w-lg mx-auto">
+                Latihan 50 soal pilihan ganda lengkap dengan pembahasan rinci untuk persiapan pretes.
+            </p>
+            <button onclick="startQuiz()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-8 rounded-full transition-transform transform active:scale-95 shadow-lg shadow-green-200">
+                Mulai Kuis
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-4 px-2">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs font-bold text-green-600 bg-green-100 px-3 py-1 rounded-full uppercase tracking-wider">Soal</span>
+                    <span class="text-xl font-bold text-slate-700"><span id="q-current">1</span><span class="text-slate-400 text-sm">/50</span></span>
+                </div>
+                <div class="text-slate-500 font-mono text-sm bg-white px-3 py-1 rounded-full shadow-sm border" id="timer">00:00</div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-green-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="glass-card rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row min-h-[500px]">
+                
+                <!-- Left: Question & Options -->
+                <div class="w-full md:w-3/5 p-6 md:p-8 flex flex-col justify-center border-b md:border-b-0 md:border-r border-slate-100">
+                    <h3 id="question-text" class="text-lg md:text-xl font-semibold text-slate-800 mb-6 leading-relaxed">
+                        <!-- Question Text Here -->
+                    </h3>
+                    
+                    <div id="options-container" class="space-y-3">
+                        <!-- Options generated by JS -->
+                    </div>
+                </div>
+
+                <!-- Right: Explanation (Initially Hidden/Empty) -->
+                <div class="w-full md:w-2/5 bg-slate-50 p-6 md:p-8 flex flex-col">
+                    <div id="explanation-container" class="hidden h-full flex flex-col fade-in-up">
+                        <div class="flex items-center space-x-2 text-green-700 mb-4 border-b border-green-200 pb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                            <span class="font-bold uppercase tracking-wide text-xs">Pembahasan Lengkap</span>
+                        </div>
+                        
+                        <div id="explanation-content" class="text-sm text-slate-600 leading-relaxed overflow-y-auto pr-2 max-h-[400px]">
+                            <!-- Explanation Text Here -->
+                        </div>
+
+                        <div class="mt-auto pt-6">
+                            <button id="next-btn" onclick="nextQuestion()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-medium py-3 px-4 rounded-xl transition-colors flex items-center justify-center space-x-2">
+                                <span>Selanjutnya</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="placeholder-explanation" class="h-full flex items-center justify-center text-slate-300 flex-col">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mb-2 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <p class="text-sm text-center">Pilih jawaban untuk<br>melihat pembahasan</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden glass-card rounded-2xl shadow-xl p-8 md:p-12 text-center fade-in-up max-w-2xl mx-auto">
+            <div id="result-icon" class="mb-6 inline-flex p-4 rounded-full bg-green-100 text-green-600">
+                <!-- Icon injected by JS -->
+            </div>
+            
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Kuis Selesai!</h2>
+            <p id="result-text" class="text-slate-500 mb-8">Berikut adalah hasil latihan Anda.</p>
+            
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-green-50 p-4 rounded-xl border border-green-100">
+                    <span class="block text-green-600 text-sm font-bold uppercase">Skor</span>
+                    <span id="final-score" class="text-3xl font-bold text-slate-800">0</span>
+                    <span class="text-slate-400 text-sm">/ 50</span>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                    <span class="block text-blue-600 text-sm font-bold uppercase">Akurasi</span>
+                    <span id="final-percent" class="text-3xl font-bold text-slate-800">0%</span>
+                </div>
+            </div>
+
+            <button onclick="restartQuiz()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-8 rounded-full transition-transform transform active:scale-95 shadow-lg shadow-green-200 w-full md:w-auto">
+                Ulangi Kuis
+            </button>
+        </div>
+
+    </div>
+
+    <!-- DATA DAN LOGIC -->
+    <script>
+        // Data Soal Lengkap 50 Butir
+        const questions = [
+            {
+                q: "1. Fungsi utama jaringan epitel berikut yang bukan disebutkan dalam panduan adalah",
+                o: ["Protektif", "Sekresi", "Konduksi impuls saraf", "Absorpsi"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Benar secara teori, dan memang tercantum sebagai fungsi epitel, misalnya kulit untuk proteksi.<br>B. Benar, epitel kelenjar mengeluarkan enzim dan zat lain untuk tubuh.<br>C. <span class='text-red-600 font-bold'>Salah</span> karena ini fungsi utama jaringan saraf, bukan fungsi khas jaringan epitel dalam panduan.<br>D. Benar, contoh pada mukosa usus yang menyerap zat makanan."
+            },
+            {
+                q: "2. Pernyataan yang paling tepat tentang lamina basalis adalah",
+                o: ["Tersusun terutama oleh kolagen tipe IV dan laminin", "Dibentuk oleh fibroblas jaringan ikat di bawah epitel", "Selalu tampak jelas dengan mikroskop cahaya tanpa pewarnaan khusus", "Tidak berhubungan dengan kapiler"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, komponen utamanya kolagen tipe IV, proteoglikan, laminin, entaktin, dihasilkan sel epitel.<br>B. Salah, komponen lamina basalis dihasilkan oleh sel epitel, bukan fibroblas.<br>C. Salah, lamina basalis tampak jelas dengan mikroskop elektron, sedangkan dengan mikroskop cahaya hanya bila membentuk membrana basalis yang tebal dan diwarnai PAS.<br>D. Salah, pada beberapa tempat lamina basalis epitel menyatu dengan lamina basalis kapiler seperti di glomerulus dan alveolus."
+            },
+            {
+                q: "3. Istilah membrana basalis digunakan bila",
+                o: ["Lamina basalis tampak positif dengan pewarnaan PAS", "Lamina basalis hanya tampak dengan mikroskop elektron", "Tidak terdapat lamina retikularis", "Hanya terdapat satu lapis sel epitel di atasnya"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, membrana basalis adalah lamina basalis yang terlihat dengan mikroskop cahaya karena positif PAS dan biasanya lebih tebal.<br>B. Salah, ini justru ciri lamina basalis biasa yang perlu mikroskop elektron.<br>C. Salah, membrana basalis dapat terbentuk dari lamina basalis saja atau bersama lamina retikularis.<br>D. Salah, keberadaan membrana basalis tidak tergantung jumlah lapisan epitel."
+            },
+            {
+                q: "4. Epitel pipih selapis yang melapisi permukaan dalam pembuluh darah disebut",
+                o: ["Endotel", "Mesotel", "Epitel transisional", "Epitel kuboid selapis"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, endotel adalah epitel pipih selapis yang melapisi lumen arteri, vena, dan pembuluh limfe.<br>B. Salah, mesotel melapisi membran serosa seperti peritoneum, pleura, dan perikardium.<br>C. Salah, epitel transisional terdapat pada saluran kemih seperti vesika urinaria dan ureter.<br>D. Salah, bentuk selnya kubus, bukan pipih."
+            },
+            {
+                q: "5. Epitel pipih selapis dengan fungsi utama filtrasi ditemukan pada",
+                o: ["Tubulus proksimal ginjal", "Capsula Bowman ginjal", "Epidermis kulit", "Mukosa vagina"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, tubulus proksimal dilapisi epitel kuboid selapis dengan brush border untuk absorpsi dan sekresi.<br>B. <span class='text-green-600 font-bold'>Benar</span>, panduan menyebutkan epitel pipih selapis pada kapsula Bowman berfungsi sebagai filtrasi.<br>C. Salah, epidermis disusun oleh epitel berlapis pipih bertanduk untuk proteksi.<br>D. Salah, mukosa vagina disusun oleh epitel berlapis pipih tanpa keratin."
+            },
+            {
+                q: "6. Ciri khas epitel kuboid selapis adalah",
+                o: ["Inti gepeng di dekat permukaan apikal", "Inti bulat di tengah dengan sitoplasma merah", "Sel sangat pipih susun selapis", "Sel berbentuk silindris tinggi dengan inti lonjong"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, ini ciri sel pipih selapis.<br>B. <span class='text-green-600 font-bold'>Benar</span>, epitel kuboid selapis memiliki sel berbentuk kubus, inti bulat di tengah, sitoplasma terpulas merah.<br>C. Salah, itu ciri epitel pipih selapis.<br>D. Salah, itu ciri epitel kolumner selapis."
+            },
+            {
+                q: "7. Fungsi utama epitel kuboid selapis di tubulus ginjal adalah",
+                o: ["Proteksi terhadap gesekan mekanik berat", "Absorpsi dan sekresi", "Konduksi impuls sensorik", "Produksi melanin"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, proteksi kuat lebih khas epitel berlapis pipih.<br>B. <span class='text-green-600 font-bold'>Benar</span>, di tubulus ginjal epitel kuboid selapis berperan menyekresikan dan mengabsorpsi zat.<br>C. Salah, ini fungsi jaringan saraf.<br>D. Salah, melanin diproduksi oleh melanosit di stratum basale kulit, bukan epitel kuboid tubulus ginjal."
+            },
+            {
+                q: "8. Epitel kolumner selapis dengan banyak sel goblet dan mikrovili terutama ditemukan pada",
+                o: ["Epidermis", "Mukosa usus halus", "Vesika urinaria", "Trakea"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, epidermis berlapis pipih bertanduk.<br>B. <span class='text-green-600 font-bold'>Benar</span>, epitel kolumner selapis non siliata dengan mikrovili (brush border) dan sel goblet melapisi saluran cerna.<br>C. Salah, vesika urinaria memiliki epitel transisional.<br>D. Salah, trakea dilapisi epitel pseudostratified kolumner bersilia dengan sel goblet."
+            },
+            {
+                q: "9. Perbedaan utama mikrovili dan kinosilia adalah",
+                o: ["Mikrovili selalu motil, kinosilia tidak dapat bergerak", "Mikrovili berfungsi memperluas permukaan, kinosilia menggerakkan mukus atau sel", "Mikrovili mengandung mikrotubulus, kinosilia tidak mengandung rangka sel", "Keduanya struktur yang sama, hanya nama berbeda"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, justru kinosilia yang motil, mikrovili tidak bergerak.<br>B. <span class='text-green-600 font-bold'>Benar</span>, mikrovili meningkatkan luas permukaan absorpsi, kinosilia menggerakkan partikel atau sel di permukaan epitel.<br>C. Salah, kinosilia berisi mikrotubulus dengan susunan dua di tengah dan sembilan pasang di pinggir, mikrovili berisi sitoplasma.<br>D. Salah, secara struktur dan fungsi keduanya berbeda jelas."
+            },
+            {
+                q: "10. Epitel pseudostratified kolumner bersilia paling tepat ditemukan di",
+                o: ["Epididimis", "Saluran napas atas seperti trakea", "Peritoneum", "Glomerulus ginjal"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, di epididimis ada epitel pseudostratified kolumner dengan stereosilia, bukan kinosilia.<br>B. <span class='text-green-600 font-bold'>Benar</span>, panduan menyebut epitel ini terdapat di mukosa hidung, trakea, bronkus, dan saluran napas lain.<br>C. Salah, peritoneum dilapisi mesotel yaitu epitel pipih selapis.<br>D. Salah, glomerulus dilapisi epitel pipih selapis khusus."
+            },
+            {
+                q: "11. Ciri epitel pseudostratified kolumner adalah",
+                o: ["Semua sel mencapai permukaan apikal", "Semua sel melekat pada membrana basalis tetapi tinggi sel bervariasi", "Hanya sel di lapisan paling dalam yang melekat pada membrana basalis", "Inti sel selalu di satu garis horizontal yang sama"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, ada sel yang tidak mencapai permukaan.<br>B. <span class='text-green-600 font-bold'>Benar</span>, semua sel menyentuh membrana basalis namun tidak semua mencapai permukaan, sehingga tampak seolah berlapis.<br>C. Salah, justru semua sel menyentuh membrana basalis.<br>D. Salah, inti berada di berbagai ketinggian sehingga tampak berlapis."
+            },
+            {
+                q: "12. Epitel berlapis pipih tanpa keratin paling sesuai dengan lokasi",
+                o: ["Mukosa mulut", "Epidermis telapak tangan", "Vesika urinaria", "Peritoneum"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, epitel berlapis pipih non keratin terdapat pada mukosa mulut, faring, laring, dan vagina.<br>B. Salah, telapak tangan memiliki epitel berlapis pipih dengan keratin sangat tebal.<br>C. Salah, vesika urinaria memiliki epitel transisional.<br>D. Salah, peritoneum memiliki epitel pipih selapis."
+            },
+            {
+                q: "13. Lapisan epidermis yang mengandung granula keratohialin adalah",
+                o: ["Stratum basale", "Stratum spinosum", "Stratum granulosum", "Stratum corneum"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, stratum basale berisi sel kolumner yang aktif membelah dan melanosit.<br>B. Salah, stratum spinosum berisi sel kubus dengan tonjolan seperti duri.<br>C. <span class='text-green-600 font-bold'>Benar</span>, stratum granulosum terdiri dari beberapa lapis sel skuamus dengan granula keratohialin basofil.<br>D. Salah, stratum corneum berisi sel mati yang sudah mengalami keratinisasi penuh tanpa inti dan granula."
+            },
+            {
+                q: "14. Lapisan epidermis yang disebut juga stratum germinativum adalah",
+                o: ["Stratum corneum", "Stratum lucidum", "Stratum granulosum", "Stratum basale"],
+                k: "D",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, ini lapisan terluar berisi sel mati.<br>B. Salah, lapisan jernih tipis terutama di kulit tebal.<br>C. Salah, lapisan dengan granula keratohialin.<br>D. <span class='text-green-600 font-bold'>Benar</span>, stratum basale berisi sel aktif membelah menggantikan sel di atasnya sehingga disebut juga stratum germinativum."
+            },
+            {
+                q: "15. Epitel berlapis pipih dengan keratin hanya ditemukan pada",
+                o: ["Kulit", "Mukosa mulut", "Esofagus", "Vagina"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, panduan menyatakan epitel berlapis pipih bertanduk hanya terdapat pada kulit.<br>B. Salah, mukosa mulut mempunyai epitel berlapis pipih tanpa keratin.<br>C. Salah, esofagus juga berlapis pipih non keratin pada manusia.<br>D. Salah, vagina berlapis pipih non keratin."
+            },
+            {
+                q: "16. Ciri khas epitel transisional pada vesika urinaria ketika penuh adalah",
+                o: ["Sel permukaan menjadi lebih cembung seperti payung", "Sel permukaan menjadi lebih pipih dibanding saat kosong", "Lapisan sel berkurang hanya satu lapis", "Tidak terdapat perubahan bentuk sel"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, sel permukaan berbentuk payung saat vesika kosong.<br>B. <span class='text-green-600 font-bold'>Benar</span>, saat vesika terisi urin sel permukaan menjadi lebih pipih karena distensi.<br>C. Salah, jumlah lapisan masih beberapa meski lebih teregang.<br>D. Salah, justru epitel transisional dirancang untuk berubah bentuk saat organ berdistensi."
+            },
+            {
+                q: "17. Sel permukaan epitel transisional yang besar, cembung, dan kadang berinti dua disebut",
+                o: ["Sel payung", "Sel goblet", "Sel basal", "Melanosit"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, deskripsi khas sel permukaan epitel transisional yang tampak seperti payung.<br>B. Salah, sel goblet adalah sel kelenjar uniseluler penghasil mukus.<br>C. Salah, sel basal berada di lapisan dasar dan lebih kecil.<br>D. Salah, melanosit terdapat di stratum basale epidermis kulit."
+            },
+            {
+                q: "18. Kelenjar eksokrin terbentuk dari",
+                o: ["Jaringan ikat yang memadat", "Invaginasi epitel permukaan yang tetap berhubungan dengan permukaan melalui duktus", "Migrasi sel darah ke jaringan ikat", "Sel mesenkim yang berdiferensiasi menjadi kelenjar"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, asalnya dari epitel permukaan, bukan massa jaringan ikat.<br>B. <span class='text-green-600 font-bold'>Benar</span>, epitel melengkung masuk ke jaringan ikat, mempertahankan hubungan dengan permukaan membentuk duktus sehingga disebut eksokrin.<br>C. Salah, sel darah tidak membentuk kelenjar.<br>D. Salah, panduan menjelaskan asal dari epitel, bukan dari mesenkim langsung."
+            },
+            {
+                q: "19. Kelenjar endokrin berbeda dari eksokrin karena",
+                o: ["Memiliki duktus bercabang banyak", "Mengeluarkan produknya langsung ke lumen organ", "Tidak mempunyai duktus dan mengeluarkan hormon ke darah", "Tidak berasal dari epitel permukaan"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, duktus bercabang banyak adalah ciri compound gland eksokrin.<br>B. Salah, ini ciri eksokrin yang mengalirkan sekret ke permukaan atau lumen.<br>C. <span class='text-green-600 font-bold'>Benar</span>, kelenjar endokrin putus dari epitel permukaan, tidak memiliki saluran, produknya hormon yang masuk ke pembuluh darah.<br>D. Salah, asalnya juga dari epitel permukaan yang mengalami invaginasi."
+            },
+            {
+                q: "20. Contoh kelenjar campuran yang memiliki fungsi eksokrin dan endokrin sekaligus adalah",
+                o: ["Parotis", "Hepar", "Glandula sebacea", "Glandula sudorifera"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, parotis hanya eksokrin penghasil saliva serous.<br>B. <span class='text-green-600 font-bold'>Benar</span>, hepar dan pankreas disebut sebagai kelenjar campuran, memiliki bagian eksokrin dan endokrin.<br>C. Salah, glandula sebacea hanya eksokrin holokrin.<br>D. Salah, kelenjar keringat hanya eksokrin."
+            },
+            {
+                q: "21. Kelenjar dengan satu sel yang menyekresikan mukus di antara epitel kolumner adalah",
+                o: ["Sel payung", "Sel goblet", "Sel plasma", "Sel mast"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, sel payung milik epitel transisional.<br>B. <span class='text-green-600 font-bold'>Benar</span>, sel goblet adalah kelenjar uniseluler penghasil mukus di epitel usus dan saluran napas.<br>C. Salah, sel plasma berada di jaringan ikat untuk produksi antibodi.<br>D. Salah, sel mast juga di jaringan ikat dan berperan pada reaksi alergi."
+            },
+            {
+                q: "22. Kelenjar yang ductusnya tidak bercabang disebut",
+                o: ["Simple gland", "Compound gland", "Holokrin gland", "Merokrin gland"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, simple gland memiliki satu duktus tanpa percabangan.<br>B. Salah, compound gland memiliki duktus bercabang.<br>C. Salah, ini klasifikasi berdasarkan cara sekresi, bukan bentuk duktus.<br>D. Salah, merokrin juga klasifikasi cara sekresi."
+            },
+            {
+                q: "23. Kelenjar sebacea termasuk kelenjar",
+                o: ["Simple branched acinar dan holokrin", "Simple tubular dan merokrin", "Compound tubular dan apokrin", "Compound acinar dan merokrin"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, panduan menyebut glandula sebacea sebagai simple branched acinar yang melepaskan sekret secara holokrin.<br>B. Salah, bentuknya bukan tubular dan cara sekresinya bukan merokrin.<br>C. Salah, bukan compound tubular serta bukan apokrin.<br>D. Salah, bukan compound acinar dan bukan merokrin."
+            },
+            {
+                q: "24. Pada kelenjar eksokrin, unit sekresi dengan bentuk seperti buah berry disebut",
+                o: ["Tubular", "Asinar", "Alveolar", "Folikular"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, tubular berbentuk memanjang seperti tubulus.<br>B. <span class='text-green-600 font-bold'>Benar</span>, asinus berbentuk seperti buah berry.<br>C. Salah, alveolar berbentuk kantung bulat mirip alveolus.<br>D. Salah, folikular istilah pengelompokan sel endokrin pada thyroid."
+            },
+            {
+                q: "25. Kelenjar yang mengeluarkan sekret tanpa merusak sel penghasil adalah",
+                o: ["Holokrin", "Merokrin", "Apokrin", "Semua jawaban benar"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, pada holokrin sel yang penuh sekret akan mati dan seluruh sel dikeluarkan.<br>B. <span class='text-green-600 font-bold'>Benar</span>, pada merokrin hanya produk sekresi yang keluar, sel tetap utuh.<br>C. Salah, apokrin melepaskan sekret bersama sebagian sitoplasma apikal.<br>D. Salah, hanya merokrin yang benar benar tidak merusak sel."
+            },
+            {
+                q: "26. Contoh kelenjar yang sekresinya bersifat serous adalah",
+                o: ["Glandula parotis", "Glandula labialis", "Glandula sublingualis", "Sebagian besar kelenjar saliva minor"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, parotis menghasilkan sekret encer jernih kaya enzim dan unit sekresinya acinus serous.<br>B. Salah, kelenjar labialis menghasilkan sekret mukus.<br>C. Salah, sublingualis tergolong mukoseros, dominan mukus.<br>D. Salah, kebanyakan kelenjar saliva minor menghasilkan mukus."
+            },
+            {
+                q: "27. Istilah seromukos pada glandula submandibularis berarti",
+                o: ["Hanya menghasilkan mukus kental", "Hanya menghasilkan sekret serous", "Komponen serous lebih dominan dari pada komponen mukus", "Tidak memiliki serous demilune"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, itu berarti mukoseros jika mukus dominan.<br>B. Salah, seromukos berarti campuran, bukan murni serous.<br>C. <span class='text-green-600 font-bold'>Benar</span>, seromukos bermakna acinus serous lebih dominan dibanding tubulus mukus.<br>D. Salah, justru kelenjar campuran memiliki gambaran serous demilune pada ujung tubulus mukus."
+            },
+            {
+                q: "28. Serous demilune atau bulan sabit Gianuzzi adalah",
+                o: ["Lapisan keratin di stratum corneum", "Kumpulan melanosit di epidermis", "Susunan acinus serous yang menempel di ujung tubulus mukus", "Unit sekresi pada kelenjar folikular"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, tidak ada hubungan dengan kulit.<br>B. Salah, melanosit tidak membentuk struktur ini.<br>C. <span class='text-green-600 font-bold'>Benar</span>, ini gambaran khas pada kelenjar campuran di mana acinus serous menempel seperti bulan sabit pada tubulus mukus.<br>D. Salah, kelenjar folikular seperti thyroid mempunyai folikel berisi koloid."
+            },
+            {
+                q: "29. Tipe pengelompokan sel endokrin pada pulau Langerhans pankreas adalah",
+                o: ["Folikular", "Cord of cell endocrine di antara kapiler", "Unit tubular bercabang", "Asinar"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, tipe folikular khas untuk glandula thyroidea.<br>B. <span class='text-green-600 font-bold'>Benar</span>, sel sel endokrin tersusun dalam kord di antara kapiler dan menyimpan produk secara intraseluler sebelum dikeluarkan ke darah.<br>C. Salah, ini gambaran kelenjar eksokrin.<br>D. Salah, asinar juga ciri eksokrin."
+            },
+            {
+                q: "30. Pada glandula thyroidea, produk hormon disimpan",
+                o: ["Di dalam sitoplasma sel endokrin sebagai granula", "Ekstraseluler di dalam lumen folikel berisi koloid", "Di dalam duktus yang bermuara ke permukaan kulit", "Di dalam jaringan ikat di luar kelenjar"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, ini ciri penyimpanan intraseluler seperti pada cord of cell endocrine.<br>B. <span class='text-green-600 font-bold'>Benar</span>, pada endokrin folikular seperti thyroid, hormon disimpan secara ekstraseluler di lumen folikel berisi koloid.<br>C. Salah, thyroid tidak punya duktus dan bukan kelenjar eksokrin.<br>D. Salah, produk tidak menumpuk pasif di jaringan ikat, tetapi dalam folikel."
+            },
+            {
+                q: "31. Ciri yang bukan merupakan karakteristik umum jaringan epitel adalah",
+                o: ["Tersusun rapat dengan matriks ekstrasel minimal", "Memiliki banyak serat kolagen di antara sel selnya", "Mempunyai permukaan bebas yang tidak ditutupi jaringan lain", "Sel selnya diikat kuat oleh berbagai tipe junction"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Benar untuk epitel, matriks ekstrasel sangat sedikit.<br>B. <span class='text-red-600 font-bold'>Salah</span>, ini ciri jaringan ikat, bukan epitel. Epitel justru hampir tidak ada serat di antar sel.<br>C. Benar, epitel selalu punya free surface yang berhubungan dengan luar tubuh atau lumen.<br>D. Benar, epitel kaya junction seperti tight junction, desmosom, dll sehingga ikatan sel sangat kuat."
+            },
+            {
+                q: "32. Pernyataan yang paling tepat tentang lamina propria di bawah epitel adalah",
+                o: ["Merupakan bagian dari epitel yang ikut mengalami keratinisasi", "Tersusun oleh jaringan ikat yang mengandung pembuluh darah dan kapiler", "Hanya terdapat pada epitel berlapis saja", "Berfungsi sebagai penghalang difusi nutrisi ke epitel"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, keratinisasi hanya di lapisan sel epitel, bukan di jaringan ikat di bawahnya.<br>B. <span class='text-green-600 font-bold'>Benar</span>, lamina propria adalah jaringan ikat di bawah epitel, mengandung kapiler yang menyuplai epitel yang avaskular.<br>C. Salah, lamina propria juga ada di bawah epitel selapis misalnya pada epitel pipih selapis.<br>D. Salah, justru lewat lamina propria inilah nutrisi berdifusi ke sel epitel."
+            },
+            {
+                q: "33. Endothelium adalah",
+                o: ["Epitel pipih selapis yang melapisi rongga serosa tubuh", "Epitel pipih selapis yang melapisi permukaan alveolus paru", "Epitel pipih selapis yang melapisi lumen pembuluh darah dan limfe", "Epitel kuboid selapis yang melapisi tubulus ginjal"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, ini adalah mesotel.<br>B. Salah, ini memang epitel pipih selapis tetapi bukan disebut endotel secara khusus.<br>C. <span class='text-green-600 font-bold'>Benar</span>, definisi endotel dalam modul adalah epitel pipih selapis di arteri, vena, dan pembuluh limfe.<br>D. Salah, tubulus ginjal dilapisi epitel kuboid selapis biasa."
+            },
+            {
+                q: "34. Mesothelium dijumpai pada",
+                o: ["Permukaan dalam pembuluh darah", "Permukaan serosa pleura, peritoneum, dan perikardium", "Permukaan mukosa usus halus", "Duktus kelenjar saliva"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, ini endotel.<br>B. <span class='text-green-600 font-bold'>Benar</span>, mesotel adalah epitel pipih selapis yang melapisi membran serosa seperti pleura, perikardium, dan peritoneum.<br>C. Salah, mukosa usus halus dilapisi epitel kolumner selapis.<br>D. Salah, duktus kelenjar saliva biasanya dilapisi epitel kuboid atau kolumner berlapis."
+            },
+            {
+                q: "35. Pada epitel kolumner selapis non siliata di usus halus, modifikasi permukaan apikal yang utama adalah",
+                o: ["Kinocilia motil panjang", "Mikrovili pendek membentuk brush border", "Stereosilia panjang dan motil", "Tidak ada modifikasi sama sekali"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, kinocilia terdapat pada epitel bersilia misalnya tuba uterina.<br>B. <span class='text-green-600 font-bold'>Benar</span>, modul menyebutkan permukaan apikal membentuk mikrovili yang disebut brush border untuk memperluas permukaan absorpsi.<br>C. Salah, stereocilia adalah mikrovili panjang yang tidak motil, khas epididimis dan tidak untuk usus.<br>D. Salah, justru usus sangat khas dengan brush border."
+            },
+            {
+                q: "36. Pernyataan yang benar mengenai stereocilia adalah",
+                o: ["Merupakan cilia sesungguhnya yang motil", "Mengandung rangka mikrotubulus dua di tengah dan sembilan pasang di pinggir", "Merupakan mikrovili yang sangat panjang dan tidak dapat bergerak", "Hanya terdapat di saluran napas atas"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, yang motil adalah kinocilia, bukan stereocilia.<br>B. Salah, susunan dua di tengah dan sembilan pasang di pinggir adalah susunan kinosilia, bukan stereocilia.<br>C. <span class='text-green-600 font-bold'>Benar</span>, modul menjelaskan stereocilia pada dasarnya adalah mikrovili panjang yang tidak motil.<br>D. Salah, stereocilia terutama terdapat pada epididimis, bukan saluran napas."
+            },
+            {
+                q: "37. Ciri khas epitel pseudostratificatum columnare ciliata adalah",
+                o: ["Semua sel tidak menyentuh membrana basalis", "Inti berada pada satu garis sehingga tampak sangat teratur", "Tinggi sel bervariasi dan semua sel menyentuh membrana basalis", "Tidak pernah dijumpai sel goblet"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, justru semua sel menyentuh membrana basalis.<br>B. Salah, inti berada di ketinggian berbeda sehingga memberi kesan berlapis.<br>C. <span class='text-green-600 font-bold'>Benar</span>, definisi khas pseudo berlapis ini adalah semua sel menempel di membrana basalis tetapi tidak semua mencapai permukaan.<br>D. Salah, modul menyebut adanya sel goblet di antara sel pseudostratified."
+            },
+            {
+                q: "38. Lokasi khas epitel pseudostratificatum columnare bersilia menurut modul adalah",
+                o: ["Mukosa hidung, trakea, dan bronkus", "Vagina dan serviks uteri", "Peritoneum dan pleura", "Glomerulus ginjal"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, modul menyebut epitel ini terdapat hampir di sepanjang saluran napas atas seperti mukosa hidung, trakea, dan bronkus.<br>B. Salah, vagina dan serviks dilapisi epitel berlapis pipih.<br>C. Salah, ini dilapisi mesotel pipih selapis.<br>D. Salah, glomerulus dilapisi epitel pipih selapis khusus."
+            },
+            {
+                q: "39. Perbedaan utama epitel stratificatum squamosum cornificatum dan non cornificatum adalah",
+                o: ["Cornificatum hanya satu lapis sel, non cornificatum banyak lapis", "Cornificatum memiliki lapisan keratin di permukaan, non cornificatum tidak", "Non cornificatum berada di kulit, cornificatum di mukosa", "Cornificatum tidak mempunyai stratum basale"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, keduanya sama sama berlapis banyak.<br>B. <span class='text-green-600 font-bold'>Benar</span>, modul menjelaskan tipe cornificatum mempunyai lapisan keratin di permukaan, sedangkan non cornificatum tidak.<br>C. Salah, justru cornificatum hanya di kulit, non cornificatum di mukosa mulut, faring, laring, vagina.<br>D. Salah, keduanya tetap memiliki stratum basale di bagian terdalam."
+            },
+            {
+                q: "40. Pada epidermis kulit, lapisan yang sudah tidak mengandung sel hidup adalah",
+                o: ["Stratum basale", "Stratum spinosum", "Stratum granulosum", "Stratum corneum"],
+                k: "D",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, ini lapisan germinativum yang aktif membelah.<br>B. Salah, stratum spinosum masih berisi sel hidup dengan tonjolan seperti duri.<br>C. Salah, stratum granulosum masih berisi sel dengan granula keratohialin.<br>D. <span class='text-green-600 font-bold'>Benar</span>, modul menyebut stratum corneum berisi sel yang telah mati akibat keratinisasi dan tidak ada sel hidup lagi."
+            },
+            {
+                q: "41. Lapisan epidermis yang mengandung melanosit dan membentuk papilla dermis adalah",
+                o: ["Stratum corneum", "Stratum granulosum", "Stratum spinosum", "Stratum basale"],
+                k: "D",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, sudah sel mati saja.<br>B. Salah, hanya berisi sel dengan granula keratohialin.<br>C. Salah, ini lapisan beberapa sel kubus dengan spina.<br>D. <span class='text-green-600 font-bold'>Benar</span>, modul menyebut stratum basale bergelombang membentuk papilla dermis dan di sini terdapat melanosit penghasil melanin."
+            },
+            {
+                q: "42. Epithelium stratificatum cuboideum paling mungkin ditemukan pada",
+                o: ["Permukaan kulit luar", "Duktus kelenjar keringat", "Kapsula Bowman ginjal", "Pleura parietalis"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, kulit luar memiliki epitel stratificatum squamosum cornificatum.<br>B. <span class='text-green-600 font-bold'>Benar</span>, secara klasik stratified cuboidal terdapat pada duktus kelenjar keringat, sesuai gambaran dua atau lebih lapis sel kuboid.<br>C. Salah, kapsula Bowman dilapisi epitel pipih selapis.<br>D. Salah, pleura dilapisi mesotel pipih selapis."
+            },
+            {
+                q: "43. Epithelium stratificatum columnare non ciliata jarang, dan menurut modul terdapat di",
+                o: ["Uretra pars cavernosa dan ductus salivarius", "Mukosa usus dan gaster", "Vesika urinaria dan ureter", "Pleura dan peritoneum"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, modul menyebut tipe ini terdapat pada ductus salivarius, fornix konjungtiva mata, dan uretra pars cavernosa.<br>B. Salah, usus dan gaster memiliki epitel kolumner selapis.<br>C. Salah, vesika urinaria dan ureter memiliki epitel transisional.<br>D. Salah, pleura dan peritoneum dilapisi mesotel pipih selapis."
+            },
+            {
+                q: "44. Berdasarkan jumlah sel penyusunnya, kelenjar goblet digolongkan sebagai",
+                o: ["Kelenjar uniseluler intra epitelial", "Kelenjar uniseluler sub epitelial", "Kelenjar multiseluler intra epitelial", "Kelenjar multiseluler sub epitelial"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, modul menyebut goblet cell sebagai kelenjar uniseluler yang berada di antara sel epitel permukaan.<br>B. Salah, goblet tidak berada di bawah epitel.<br>C. Salah, goblet hanya satu sel.<br>D. Salah, ini tipe kelenjar multiseluler di jaringan ikat."
+            },
+            {
+                q: "45. Klasifikasi kelenjar eksokrin berdasarkan lokasi terhadap epitel pelapis adalah",
+                o: ["Holokrin dan merokrin", "Intra epitelial dan sub epitelial", "Serous dan mucous", "Tubular dan acinar"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, ini klasifikasi berdasarkan cara sekresi.<br>B. <span class='text-green-600 font-bold'>Benar</span>, modul menuliskan kelenjar intra epitelial seperti sel goblet dan kelenjar sub epitelial di jaringan ikat.<br>C. Salah, ini klasifikasi berdasarkan sifat kimiawi sekresi.<br>D. Salah, ini klasifikasi berdasarkan bentuk unit sekresi."
+            },
+            {
+                q: "46. Contoh kelenjar dengan unit sekresi simple tubular menurut modul adalah",
+                o: ["Glandula sebacea", "Glandula salivarius parotis", "Glandula di usus besar (glandula Lieberkühn)", "Glandula submandibularis"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, sebacea adalah simple branched acinar.<br>B. Salah, parotis adalah compound acinar.<br>C. <span class='text-green-600 font-bold'>Benar</span>, modul menuliskan simple tubular dengan contoh kelenjar di usus besar yakni glandula Lieberkühn.<br>D. Salah, submandibularis adalah compound tubulo acinar."
+            },
+            {
+                q: "47. Menurut modul, contoh kelenjar simple branched tubular adalah",
+                o: ["Glandula sudorifera", "Glandula gastrica di lambung", "Glandula sebacea", "Glandula mamaria"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, di modul ditulis simple branched tubular dengan contoh glandula sudorifera.<br>B. Salah, lambung justru dicontohkan sebagai simple coiled tubular dalam modul.<br>C. Salah, sebacea adalah simple branched acinar.<br>D. Salah, mamaria adalah compound acinar."
+            },
+            {
+                q: "48. Kombinasi bentuk dan contoh kelenjar berikut yang paling sesuai dengan modul adalah",
+                o: ["Simple acinar: kelenjar uretra", "Compound tubular: parotis", "Compound acinar: glandula bulbouretralis", "Compound tubulo acinar: glandula mamaria"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, modul menyebut simple acinar dengan contoh kelenjar pada uretra.<br>B. Salah, compound tubular dalam modul adalah glandula bulbouretralis.<br>C. Salah, glandula mamaria adalah compound acinar, bukan bulbouretralis.<br>D. Salah, compound tubulo acinar dalam modul adalah glandula eksokrin pankreas."
+            },
+            {
+                q: "49. Kelenjar yang sekretnya berupa sel hidup berupa germ cell menurut modul adalah",
+                o: ["Kelenjar sebacea", "Ovarium dan testis", "Glandula submandibularis", "Hepar"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. Salah, sekretnya adalah sebum berupa bahan lemak mati dengan mekanisme holokrin.<br>B. <span class='text-green-600 font-bold'>Benar</span>, modul membedakan kelenjar yang mensekresikan sel hidup berupa germ cell seperti ovarium dan testis.<br>C. Salah, submandibularis menghasilkan saliva yang berupa zat kimia, bukan sel hidup.<br>D. Salah, hepar juga menghasilkan produk kimiawi seperti empedu, bukan germ cell."
+            },
+            {
+                q: "50. Pasangan cara sekresi dan contoh kelenjar yang tepat menurut modul adalah",
+                o: ["Holokrin: glandula sebacea", "Merokrin: glandula mamaria", "Apokrin: glandula salivarius", "Holokrin: kelenjar keringat ekrin"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi:</strong><br><br>A. <span class='text-green-600 font-bold'>Benar</span>, modul secara eksplisit menyebut satu satunya contoh holokrin adalah glandula sebacea.<br>B. Salah, mamaria dicontohkan sebagai kelenjar apokrin karena melepas sekret bersama sebagian sitoplasma apikal.<br>C. Salah, glandula salivarius adalah contoh merokrin, bukan apokrin.<br>D. Salah, kelenjar keringat ekrin juga merokrin, bukan holokrin."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let timerInterval;
+        let seconds = 0;
+
+        const quizScreen = document.getElementById('quiz-screen');
+        const startScreen = document.getElementById('start-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const expContainer = document.getElementById('explanation-container');
+        const expContent = document.getElementById('explanation-content');
+        const placeholderExp = document.getElementById('placeholder-explanation');
+        const progressBar = document.getElementById('progress-bar');
+        const qCurrent = document.getElementById('q-current');
+        const timerDisplay = document.getElementById('timer');
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('fade-in-up');
+            
+            // Start Timer
+            timerInterval = setInterval(() => {
+                seconds++;
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                timerDisplay.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            qCurrent.textContent = currentQuestion + 1;
+            
+            // Update Progress
+            const progress = ((currentQuestion) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Render Text
+            questionText.textContent = q.q;
+            optionsContainer.innerHTML = '';
+            
+            // Reset Explanation Area
+            expContainer.classList.add('hidden');
+            placeholderExp.classList.remove('hidden');
+            
+            // Render Options
+            const labels = ['A', 'B', 'C', 'D'];
+            q.o.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `option-btn w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:border-green-300 hover:bg-green-50 flex items-start group`;
+                btn.onclick = () => checkAnswer(idx, btn);
+                btn.innerHTML = `
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center mr-3 group-hover:bg-green-200 group-hover:text-green-700 transition-colors text-sm">${labels[idx]}</span>
+                    <span class="text-slate-700 mt-1">${opt}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            // Disable all buttons
+            const buttons = optionsContainer.querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+            
+            const q = questions[currentQuestion];
+            const correctIndex = ['A', 'B', 'C', 'D'].indexOf(q.k);
+
+            // Styling
+            if (selectedIndex === correctIndex) {
+                btnElement.classList.add('correct-answer');
+                score++;
+            } else {
+                btnElement.classList.add('wrong-answer');
+                btnElement.classList.add('shake');
+                // Highlight correct one
+                buttons[correctIndex].classList.add('correct-answer');
+            }
+
+            // Show Explanation
+            placeholderExp.classList.add('hidden');
+            expContainer.classList.remove('hidden');
+            expContent.innerHTML = q.exp;
+            
+            // Handle Next Button Logic
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.innerHTML = `<span>Lihat Hasil</span> <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>`;
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            clearInterval(timerInterval);
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = score;
+            const percent = Math.round((score / questions.length) * 100);
+            document.getElementById('final-percent').textContent = `${percent}%`;
+
+            const iconDiv = document.getElementById('result-icon');
+            const msgDiv = document.getElementById('result-text');
+
+            if (percent >= 80) {
+                iconDiv.className = "mb-6 inline-flex p-4 rounded-full bg-green-100 text-green-600";
+                iconDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+                msgDiv.textContent = "Luar biasa! Anda sangat siap untuk pretes.";
+            } else if (percent >= 60) {
+                iconDiv.className = "mb-6 inline-flex p-4 rounded-full bg-blue-100 text-blue-600";
+                iconDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+                msgDiv.textContent = "Bagus, tapi masih bisa ditingkatkan lagi.";
+            } else {
+                iconDiv.className = "mb-6 inline-flex p-4 rounded-full bg-red-100 text-red-600";
+                iconDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>`;
+                msgDiv.textContent = "Jangan menyerah, coba pelajari materi lagi.";
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            seconds = 0;
+            resultScreen.classList.add('hidden');
+            startQuiz();
+        }
+    </script>
+</body>
+</html>
